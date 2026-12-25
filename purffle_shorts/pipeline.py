@@ -400,8 +400,9 @@ class Studio:
             chat = script.style == "chat"
             timeline = scene_timeline([sc.narration for sc in script.scenes], speech.words, total, s.language,
                                       starts=speech.line_starts, min_len=4.5 if chat else 1.2)
-            # A chat story's picture is mostly the phone screen: more cuts behind it would only cost time.
-            shots = split_shots(timeline, speech.words, 0 if chat else s.max_shot_seconds)
+            # Keep the visual layer moving for every format, including chat stories. The chat overlay
+            # remains readable while the footage behind it gets fresh shots and camera movement.
+            shots = split_shots(timeline, speech.words, s.max_shot_seconds)
             joins = [a.index == b.index for a, b in zip(shots, shots[1:])]
             T = s.transition_seconds if s.transition != "none" else 0.0
             background = background_item(s, total)

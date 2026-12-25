@@ -223,3 +223,15 @@ def test_closed_connections_print_no_traceback(capsys):
             assert ("Traceback" in capsys.readouterr().err) is shown, err
     finally:
         httpd.server_close()
+
+
+def test_autopilot_always_creates_reviewable_drafts(server):
+    """Even when the autopilot publish toggle is on, generation must stop for human approval."""
+    from purffle_shorts import autopilot, presets
+
+    app, _ = server
+    autopilot.update(app.studio.history, {"on": True, "upload": True})
+    job = app._autopilot_start(autopilot, presets, now=time.time())
+    assert job is not None
+    assert job.params["upload"] is False
+    assert job.params["autopilot"] is True

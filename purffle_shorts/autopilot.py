@@ -2,8 +2,7 @@
 
 The command line has had this for long (``purffle-shorts run``); this brings it to people who only use the
 desktop app. It takes the oldest idea in the queue, or picks a fresh topic from the channel's niches when
-the queue is empty, uses a saved preset (or the Settings defaults), keeps to a daily cap, and publishes only
-if asked and allowed in Settings. Its state lives in the history database, so it carries on after a restart.
+the queue is empty, uses a saved preset (or the Settings defaults), keeps to a daily cap, and renders reviewable drafts only; publishing is a separate, explicit Studio action. Its state lives in the history database, so it carries on after a restart.
 """
 
 from __future__ import annotations

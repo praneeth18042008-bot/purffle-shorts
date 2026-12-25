@@ -1,0 +1,71 @@
+name: Daily Purffle Short
+
+on:
+  schedule:
+    # 08:00 India Standard Time (02:30 UTC)
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-purffle-short
+  cancel-in-progress: false
+
+jobs:
+  make-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      LLM_PROVIDER: gemini
+      LANGUAGE: en
+      UPLOAD: "false"
+    steps:
+      - name: Check required AI key
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install PurffleShorts
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Generate one English Short (draft only)
+        run: |
+          purffle-shorts make \
+            --source niche \
+            --style auto \
+            --lang en \
+            --duration 40 \
+            --caption-style bold \
+            --no-upload
+
+      - name: Save video for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: purffle-short-${{ github.run_number }}
+          path: output_videos/**/*.mp4
+          if-no-files-found: warn
+          retention-days: 14

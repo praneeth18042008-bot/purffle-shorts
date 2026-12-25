@@ -136,7 +136,7 @@ def test_autopilot_endpoint_and_tick(server):  # noqa: F811
     # turning it on starts the first video right away, from the idea queue, with the preset
     [job] = app.queue.jobs
     assert job.kind == "make" and job.params["source"] == "queue" and job.params["style"] == "facts"
-    assert job.params["upload"] is True and job.label.startswith("Autopilot")
+    # The saved upload preference is retained, but autopilot must always stop for human review.\n    assert job.params["upload"] is False and job.label.startswith("Autopilot")
     assert json.loads(body)["made_today"] == 1
     # while that video waits, nothing else starts, even when the next one is due
     AP.save(h, {**AP.load(h), "last_run": 0})
