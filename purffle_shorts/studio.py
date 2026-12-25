@@ -180,7 +180,9 @@ class StudioServer:
         has_ideas = bool(h.ideas("pending", 1))
         if has_ideas:
             params["source"] = "queue"
-        params["upload"] = bool(st["upload"])
+        # Autopilot is review-first: render drafts, but never publish without a separate user action.
+        # The Studio library's Upload action is the explicit approval step.
+        params["upload"] = False
         params["autopilot"] = True
         autopilot.mark_started(h, now)
         label = "Autopilot: next idea from the queue" if has_ideas else "Autopilot: fresh topic from your niches"
