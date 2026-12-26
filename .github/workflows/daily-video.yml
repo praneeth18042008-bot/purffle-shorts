@@ -24,6 +24,9 @@ jobs:
       LLM_PROVIDER: gemini
       LLM_MODEL: gemini-3.5-flash-lite
       LANGUAGE: en
+      TOPIC_SOURCES: search
+      NICHES: "mind-blowing science,space mysteries,psychology and human behavior,animal superpowers,AI and future technology,ancient mysteries,weird true facts"
+      AUDIENCE: "curious English-speaking viewers who love surprising, visual, shareable facts"
       UPLOAD: "false"
     steps:
       - name: Check required AI key
