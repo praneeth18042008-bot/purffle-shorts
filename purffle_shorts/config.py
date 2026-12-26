@@ -135,7 +135,7 @@ class Settings:
     whisper_model: str = "auto"       # faster-whisper model: auto (large-v3-turbo on a GPU, small on CPU), base...
 
     # --- visuals --------------------------------------------------------------------------
-    visual_sources: list[str] = field(default_factory=lambda: ["pexels", "pixabay"])
+    visual_sources: list[str] = field(default_factory=lambda: ["coverr", "pexels", "pixabay"])
     media_dir: str = "media"
     image_model: str = "gpt-image-1"
     visual_style: str = "cinematic, dramatic lighting, highly detailed, vertical composition"
@@ -216,6 +216,7 @@ class Settings:
     openai_api_key: str = ""
     pexels_api_key: str = ""
     pixabay_api_key: str = ""
+    coverr_api_key: str = ""
     elevenlabs_api_key: str = ""
     pollinations_api_key: str = ""
 
@@ -311,7 +312,7 @@ class Settings:
             align=_env("ALIGN", d.align).lower(),
             voice_cache=_bool(_env("VOICE_CACHE", "true")),
             whisper_model=_env("WHISPER_MODEL", d.whisper_model),
-            visual_sources=[v.lower() for v in _list(_env("VISUAL_SOURCES", "pexels,pixabay"))],
+            visual_sources=[v.lower() for v in _list(_env("VISUAL_SOURCES", "coverr,pexels,pixabay"))],
             media_dir=_env("MEDIA_DIR", d.media_dir),
             image_model=_env("IMAGE_MODEL", d.image_model),
             visual_style=_env("VISUAL_STYLE", d.visual_style),
@@ -382,6 +383,7 @@ class Settings:
             openai_api_key=_env("OPENAI_API_KEY"),
             pexels_api_key=_env("PEXELS_API_KEY"),
             pixabay_api_key=_env("PIXABAY_API_KEY"),
+            coverr_api_key=_env("COVERR_API_KEY"),
             elevenlabs_api_key=_env("ELEVENLABS_API_KEY", "", "XI_API_KEY"),
             pollinations_api_key=_env("POLLINATIONS_API_KEY"),
             youtube_api_key=_env("YOUTUBE_API_KEY"),
