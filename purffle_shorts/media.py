@@ -157,6 +157,31 @@ def pixabay_photos(query: str, key: str, orientation: str = "portrait") -> list[
                       text=str(h.get("tags") or ""))
             for rank, h in enumerate(r.json().get("hits", [])) if h.get("largeImageURL")]
 
+# ------------------------------------------------------------------------------------------ Coverr
+def coverr_videos(query: str, key: str, orientation: str = "portrait") -> list[MediaItem]:
+    """Search Coverr's free stock library and return downloadable MP4 candidates."""
+    params = {"query": query[:120], "page": 0, "page_size": 20, "urls": "true", "filter": "is_premium:false"}
+    r = http().get("https://api.coverr.co/videos", params=params,
+                   headers={"x-api-key": key}, timeout=30)
+    raise_for_status(r, "Coverr video search")
+    items = []
+    for rank, v in enumerate(r.json().get("hits", [])):
+        urls = v.get("urls") or {}
+        url = urls.get("mp4_download") or urls.get("mp4")
+        if not url:
+            continue
+        width = int(v.get("max_width") or 0)
+        height = int(v.get("max_height") or 0)
+        if orientation == "portrait" and v.get("is_vertical"):
+            width, height = max(width, height), min(width, height)
+        tags = " ".join(str(t) for t in (v.get("tags") or []))
+        text = " ".join((str(v.get("title") or ""), str(v.get("description") or ""), tags))
+        items.append(MediaItem("coverr", str(v.get("id") or rank), "video", url, width, height,
+                               float(v.get("duration") or 0), "Coverr", query=query, rank=rank, text=text))
+    return items
+
+
+
 
 # ------------------------------------------------------------------------------------------ AI images
 def openai_image(prompt: str, dest: Path, key: str, model: str, orientation: str = "portrait") -> Path:
@@ -297,6 +322,8 @@ class Visuals:
                          or pixabay_photos(query, s.pixabay_api_key, orientation=o))
             elif source == "pixabay-photos" and s.pixabay_api_key:
                 items = pixabay_photos(query, s.pixabay_api_key, orientation=o)
+            elif source == "coverr" and s.coverr_api_key:
+                items = coverr_videos(query, s.coverr_api_key, orientation=o)
             elif source == "local":
                 items = self._local(query)
             seen: set[str] = set()
@@ -407,6 +434,8 @@ class Visuals:
                     self.credits.add("Pexels")
                 elif item.source.startswith("pixabay"):
                     self.credits.add("Pixabay")
+                elif item.source == "coverr":
+                    self.credits.add("Coverr")
                 log.info("Scene %d: %s %s (%r)", idx + 1, item.source, item.kind, q)
                 return item
         log.info("Scene %d: no footage found for %r — using an animated background", idx + 1, query)
