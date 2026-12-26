@@ -172,8 +172,6 @@ def coverr_videos(query: str, key: str, orientation: str = "portrait") -> list[M
             continue
         width = int(v.get("max_width") or 0)
         height = int(v.get("max_height") or 0)
-        if orientation == "portrait" and v.get("is_vertical"):
-            width, height = max(width, height), min(width, height)
         tags = " ".join(str(t) for t in (v.get("tags") or []))
         text = " ".join((str(v.get("title") or ""), str(v.get("description") or ""), tags))
         items.append(MediaItem("coverr", str(v.get("id") or rank), "video", url, width, height,
