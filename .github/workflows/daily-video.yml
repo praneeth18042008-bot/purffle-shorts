@@ -57,18 +57,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install .
 
-      - name: Generate two English Shorts (draft only)
+      - name: Generate one English animated-story Short (draft only)
         run: |
-          for video_number in 1 2; do
-            echo "Generating Short ${video_number} of 2"
-            purffle-shorts make \
-              --source niche \
-              --style auto \
-              --lang en \
-              --duration 40 \
-              --caption-style bold \
-              --no-upload
-          done
+          echo "Generating the daily Purffle Short"
+          purffle-shorts make \
+            --source niche \
+            --style story \
+            --lang en \
+            --duration 40 \
+            --caption-style bold \
+            --no-upload
 
       - name: Save video for review
         if: always()
