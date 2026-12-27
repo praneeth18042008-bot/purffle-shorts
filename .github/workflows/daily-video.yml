@@ -31,7 +31,19 @@ jobs:
       AUDIENCE: "curious English-speaking viewers who love surprising, visual, shareable facts"
       UPLOAD: "false"
     steps:
+      # One-time style switch for the next scheduled run only (28 Dec 2026).
+      # The existing topic-driven generator resumes on the following day.
+      - name: Select one-time cartoon run
+        id: mode
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$(date -u +%F)" == "2026-12-28" ]]; then
+            echo "cartoon=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cartoon=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check required AI key
+        if: steps.mode.outputs.cartoon != 'true'
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::error::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
@@ -52,12 +64,54 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
 
+      - name: Install cartoon renderer dependencies
+        if: steps.mode.outputs.cartoon == 'true'
+        run: pip install -r requirements-cartoon.txt
+
+      - name: Cache cartoon voice model
+        if: steps.mode.outputs.cartoon == 'true'
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-${{ hashFiles('cartoon-models.sha256') }}
+
+      - name: Download and verify cartoon voice model
+        if: steps.mode.outputs.cartoon == 'true'
+        run: |
+          mkdir -p models
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f "models/$f" ] || curl -sSfL --retry 3 -o "models/$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
+          done
+          cd models && sha256sum -c ../cartoon-models.sha256
+
+      - name: Render the cartoon Short
+        if: steps.mode.outputs.cartoon == 'true'
+        run: python -m purffle_shorts.cartoon_story --models models --out output_videos/cartoon/three_blinks.mp4
+
+      - name: Verify cartoon MP4
+        if: steps.mode.outputs.cartoon == 'true'
+        run: |
+          f=output_videos/cartoon/three_blinks.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of compact "$f"
+          test "$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$f" | sort | xargs)" = "audio video"
+
+      - name: Save cartoon video for review
+        if: steps.mode.outputs.cartoon == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: purffle-cartoon-${{ github.run_number }}
+          path: output_videos/cartoon/three_blinks.mp4
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Install PurffleShorts
+        if: steps.mode.outputs.cartoon != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install .
 
       - name: Generate one English animated-story Short (draft only)
+        if: steps.mode.outputs.cartoon != 'true'
         run: |
           echo "Generating the daily Purffle Short"
           purffle-shorts make \
@@ -69,7 +123,7 @@ jobs:
             --no-upload
 
       - name: Save video for review
-        if: always()
+        if: always() && steps.mode.outputs.cartoon != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: purffle-short-${{ github.run_number }}
